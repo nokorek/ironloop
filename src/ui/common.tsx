@@ -248,3 +248,40 @@ export function BodyMap({ values }: { values: Partial<Record<Muscle, number>> })
     </svg>
   )
 }
+
+// ---------- install button (PWA) ----------
+interface BIPEvent extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
+let deferred: BIPEvent | null = null
+const subs = new Set<() => void>()
+if (typeof window !== 'undefined') {
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as BIPEvent; subs.forEach((f) => f()) })
+  addEventListener('appinstalled', () => { deferred = null; subs.forEach((f) => f()) })
+}
+export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+
+export function InstallButton({ className = 'chip on' }: { className?: string }) {
+  const [, tick] = useState(0)
+  const [help, setHelp] = useState(false)
+  useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => { subs.delete(f) } }, [])
+  if (isStandalone()) return null
+  const click = async () => {
+    if (deferred) { await deferred.prompt(); await deferred.userChoice; deferred = null; tick((n) => n + 1) } else setHelp(true)
+  }
+  return (
+    <>
+      <button className={className} onClick={click}><Ic n="dl" s={18} /> Install app</button>
+      {help && (
+        <Sheet title="Install Ironloop" onClose={() => setHelp(false)}>
+          <p style={{ lineHeight: 1.6 }}>Your browser did not offer the one-tap install yet. Do it by hand:</p>
+          <ol style={{ lineHeight: 1.8, paddingLeft: 20 }}>
+            <li>Open this page in <b>Chrome</b> (not inside another app).</li>
+            <li>Tap the <b>⋮</b> menu at the top right.</li>
+            <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+          </ol>
+          <p className="small mute">Tip: use the app for a few seconds and refresh once, then Chrome usually offers install. Samsung Internet: menu → Add page to → Home screen.</p>
+          <button className="btn primary block" onClick={() => setHelp(false)}>OK</button>
+        </Sheet>
+      )}
+    </>
+  )
+}

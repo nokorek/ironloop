@@ -5,7 +5,7 @@ import { emptyWorkout } from '../lib/build'
 import { coachSummary } from '../lib/io'
 import { dayStreak, isDeloadWeek, startOfWeek, weekNumber, weeklyStreak } from '../lib/calc'
 import { ABS_ID, PROGRAM_LOOP } from '../data/program'
-import { Ic, Sheet, Toggle, go, toast, useNow } from '../ui/common'
+import { Ic, InstallButton, Sheet, Toggle, go, toast, useNow } from '../ui/common'
 import { routineSummary, startRoutine } from './Routines'
 
 export async function copyText(text: string) {
@@ -46,7 +46,7 @@ export function HomePage() {
 
   return (
     <div className="page">
-      <div className="top"><h1>Ironloop</h1><span className="pill acc">Week {weekNumber(s.programStart, now)}</span></div>
+      <div className="top"><h1>Ironloop</h1><InstallButton /><span className="pill acc">Week {weekNumber(s.programStart, now)}</span></div>
 
       {st.active && (
         <button className="card" style={{ width: '100%', textAlign: 'left', borderLeft: '4px solid var(--accent)', marginBottom: 12 }} onClick={() => go('/workout')}>
